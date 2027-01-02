@@ -4,7 +4,8 @@ from .views import (
     RepairViewSet,
     AdminRepairViewSet,
     TechnicianRepairViewSet,
-    RepairStatusHistoryViewSet
+    RepairStatusHistoryViewSet,
+    TechnicianRepairStatusHistoryViewSet
 )
 from django.urls import path
 
@@ -22,4 +23,9 @@ urlpatterns += [
         RepairStatusHistoryViewSet.as_view({'get': 'list'}),
         name='repair-history'
     ),
+    path(
+    'technician/repairs/<int:repair_pk>/history/',
+    TechnicianRepairStatusHistoryViewSet.as_view({'get': 'list'}),
+    name='technician-repair-history'
+),
 ]

@@ -1,11 +1,14 @@
-
 from rest_framework import generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .serializers import RegisterSerializer, LoginSerializer
+from .serializers import (
+    RegisterSerializer,
+    LoginSerializer,
+    TechnicianCreateSerializer
+)
 from .permissions import IsAdmin
 
 
@@ -42,3 +45,9 @@ class AdminUserListView(generics.ListAPIView):
         ]
 
         return Response(data)
+
+
+class AdminCreateTechnicianView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = TechnicianCreateSerializer
+    permission_classes = [IsAuthenticated, IsAdmin]

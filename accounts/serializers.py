@@ -76,3 +76,56 @@ class LoginSerializer(TokenObtainPairSerializer):
         }
 
         return data
+
+
+class TechnicianCreateSerializer(serializers.ModelSerializer):
+
+    phone = serializers.CharField(
+        max_length=15,
+        required=False,
+        allow_blank=True
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'password',
+            'phone'
+        ]
+
+        extra_kwargs = {
+            'password': {'write_only': True},
+            'email': {'required': True}
+        }
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "This email is already registered."
+            )
+        return value
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
+
+    def create(self, validated_data):
+
+        phone = validated_data.pop('phone', '')
+
+        user = User.objects.create_user(**validated_data)
+
+        UserProfile.objects.update_or_create(
+            user=user,
+            defaults={
+                'role': 'TECHNICIAN',
+                'phone': phone
+            }
+        )
+
+        return user

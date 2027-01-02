@@ -135,3 +135,15 @@ class RepairStatusHistoryViewSet(viewsets.ReadOnlyModelViewSet):
             repair__product__owner=self.request.user
         ).order_by('created_at')
 
+
+class TechnicianRepairStatusHistoryViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = RepairStatusHistorySerializer
+    permission_classes = [IsAuthenticated, IsTechnician]
+
+    def get_queryset(self):
+        repair_id = self.kwargs.get('repair_pk')
+
+        return RepairStatusHistory.objects.filter(
+            repair_id=repair_id,
+            repair__technician=self.request.user
+        ).order_by('created_at')
